@@ -7,8 +7,9 @@ cd "$(dirname "$0")/.."
 APP="Claude Awake.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 TMP="$(mktemp -d)"
-swiftc -O -target arm64-apple-macos13.0 -o "$TMP/arm64" app/main.swift
-swiftc -O -target x86_64-apple-macos13.0 -o "$TMP/x86_64" app/main.swift
+SRC=(app/main.swift app/Overlay.swift app/Geometry.swift app/SVGPath.swift app/Sound.swift app/SelfTest.swift)
+swiftc -O -swift-version 5 -target arm64-apple-macos13.0 -o "$TMP/arm64" "${SRC[@]}"
+swiftc -O -swift-version 5 -target x86_64-apple-macos13.0 -o "$TMP/x86_64" "${SRC[@]}"
 lipo -create -output "$APP/Contents/MacOS/ClaudeAwake" "$TMP/arm64" "$TMP/x86_64"
 rm -rf "$TMP"
 cp install.command uninstall.command watch.sh "$APP/Contents/Resources/"
@@ -21,8 +22,8 @@ cat > "$APP/Contents/Info.plist" <<PL
   <key>CFBundleName</key><string>Claude Awake</string>
   <key>CFBundleExecutable</key><string>ClaudeAwake</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
 </dict></plist>

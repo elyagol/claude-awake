@@ -50,7 +50,8 @@ Then click the menu-bar icon and choose **התקן** ("Install"). You can move t
 1. **The signal.** When Claude, ChatGPT or Codex is doing work, it holds a macOS sleep assertion (`NoIdleSleepAssertion`, `PreventUserIdleSystemSleep` or `PreventSystemSleep`). You can see these yourself with `pmset -g assertions`.
 2. **The watcher.** A small shell script (`watch.sh`) runs as a root LaunchDaemon (`com.elyagol.claude-lid-awake`). Every 10 seconds it checks whether an app you switched on holds one of those assertions.
 3. **The switch.** Normally a closed lid sends a Mac to sleep no matter what. While the condition holds, the watcher runs `pmset -a disablesleep 1`, which keeps the Mac awake with the lid closed. When the work ends, it runs `pmset -a disablesleep 0` and the Mac sleeps normally again.
-4. **The menu-bar app** only writes small flag files in `~/Library/Application Support/ClaudeLidAwake/` (`claude`, `gpt`). It never runs anything as root itself.
+4. **The timer.** Each flag file holds an expiry (Unix seconds, or `inf` for no limit). The watcher treats an expired flag as off, so the window ends even if the menu-bar app is not running. The Mac is still held awake only while the chosen AI is working inside that window.
+5. **The menu-bar app** only writes small flag files in `~/Library/Application Support/ClaudeLidAwake/` (`claude`, `gpt`). It never runs anything as root itself.
 
 **Why it asks for your password once:** `pmset disablesleep` can only be changed by root. The installer puts the watcher in `/usr/local/libexec/` and registers it in `/Library/LaunchDaemons/`, and both need administrator rights. After that, switching on and off needs no password.
 
@@ -68,23 +69,26 @@ When the watcher is stopped or uninstalled it always sets `disablesleep` back to
 | Hebrew | English |
 |---|---|
 | כבוי - המחשב נרדם כרגיל | Off: the Mac sleeps normally |
-| דלוק - ממתין שאחד מהם יתחיל לעבוד | On: waiting for one of them to start working |
-| ... עובד - המחשב ער גם עם מכסה סגור | ... is working: the Mac stays awake with the lid closed |
-| גם עם מכסה סגור | Also with the lid closed |
-| ChatGPT או Codex עובדים ברקע | ChatGPT or Codex working in the background |
+| דלוק עד ... - ער רק כש-... עובד | On until ...: awake only while ... is working |
+| Claude / GPT (ChatGPT, Codex) | The two switches: which AI apps count |
+| ער עד... (רק כל עוד ה-AI עובד) | Awake until... (only while the AI is working) |
+| 15 דק׳ ... 4 שעות, ∞, כבוי | The durations. Choosing one applies it right away. ∞ = no time limit, כבוי = off |
 | התקן (פעם אחת, מבקש סיסמה) | Install (once, asks for your password) |
-| עדכן כדי להפעיל את GPT | Update to enable the GPT switch |
+| עדכן כדי להפעיל את הטיימר ואת GPT (מבקש סיסמה פעם אחת) | Update to enable the timer and GPT (asks for your password once) |
 | פתח אוטומטית בהפעלת המחשב | Open at login |
-| הסר את הכלי | Uninstall the tool |
+| הצג זמן שנותר בסרגל | Show time left in the menu bar |
+| הצג רמז | Show the hint again |
 | סגור את הווידג'ט | Quit the widget |
 
-**Clicks:** left-click the icon to turn everything on or off. Right-click (or Control-click) to open the menu.
+**Using it:** press the icon and drag down to pull the string. Each notch is a duration (15, 20, 25, 30, 45 minutes, 1, 2, 3, 4 hours, then ∞); let go to choose it. Drag back up to cancel, or press Esc. A plain click, a right-click or a Control-click opens the menu. A click never switches anything on or off by itself.
 
-**Icons:** moon = off. Empty cup = on, waiting. Full cup = an AI app is working and the Mac is being kept awake. Warning triangle = not installed yet.
+**The time limit** is a window on the clock, starting when you let go. Inside it the Mac is held awake only while the chosen AI is working; when it ends, everything turns off.
+
+**Icons:** moon = off. Sun with closed eyes = on, waiting. Sun with open eyes = an AI app is working and the Mac is being kept awake. The rays burn down as the time runs out. Warning triangle = not installed yet.
 
 ## Uninstall
 
-From the menu choose **הסר את הכלי** ("Uninstall"), or run `uninstall.command` from this repo. It removes the LaunchDaemon and the watcher script, and restores normal sleep (`pmset -a disablesleep 0`). Then quit the app and delete `Claude Awake.app`.
+Run `uninstall.command`: double-click it in this repo, or find it inside the app (right-click `Claude Awake.app` > Show Package Contents > Contents > Resources). It asks for your password once. It removes the LaunchDaemon and the watcher script, and restores normal sleep (`pmset -a disablesleep 0`). Then quit the app and delete `Claude Awake.app`.
 
 To remove the switch files too:
 
@@ -124,7 +128,9 @@ Not affiliated with Anthropic or OpenAI. Claude, ChatGPT and Codex are trademark
 
 **כללי בטיחות:** המחשב חוזר להירדם, גם באמצע עבודה, כשהוא על סוללה מתחת ל-20%, או כש-macOS מדווח על אזהרת חום.
 
-**הסרה:** מהתפריט בוחרים "הסר את הכלי". זה מוחק את השירות ומחזיר שינה רגילה.
+**שימוש:** לוחצים על האייקון וגוררים למטה כדי למשוך את החוט. כל שנתה היא משך זמן (15, 20, 25, 30, 45 דקות, 1, 2, 3, 4 שעות, ואז ∞), ועוזבים כדי לבחור. גרירה חזרה למעלה או Esc מבטלים. לחיצה רגילה או קליק ימני פותחים את התפריט, ושם אפשר גם לבחור זמן או "כבוי". לחיצה לא מדליקה ולא מכבה כלום בעצמה.
+
+**הסרה:** מריצים את `uninstall.command` (לחיצה כפולה עליו בתיקייה של הקוד, או בתוך האפליקציה: קליק ימני על `Claude Awake.app` > הצג את תוכן החבילה > Contents > Resources). הוא מבקש סיסמה פעם אחת, מוחק את השירות ומחזיר שינה רגילה.
 
 **הסתייגות:** מחשב ער עם מכסה סגור בתוך תיק עלול להתחמם. השתמשו בו על משטח פתוח וקשיח. השימוש באחריותכם.
 
