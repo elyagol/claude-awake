@@ -790,7 +790,7 @@ final class DragEngine {
                 }
                 s.label.isHidden = false
                 // The prototype rotates the pill about its own top-left-anchored centre (CSS transform-origin),
-                // which shifts it off (lx, ly) as it tilts. Elyakim approved that placement, so it is kept.
+                // which shifts it off (lx, ly) as it tilts. The design review approved that placement, so it is kept.
                 let hw = s.label.bounds.width / 2, hh = s.label.bounds.height / 2, ra = labelRot * .pi / 180
                 let rx = (hw * cos(ra) - hh * sin(ra)) * labelScale, ry = (hw * sin(ra) + hh * cos(ra)) * labelScale
                 s.label.position = s.local(CGPoint(x: lp.x + hw - rx, y: lp.y + hh - ry))

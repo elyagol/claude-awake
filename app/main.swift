@@ -73,7 +73,7 @@ final class GlowSwitch: NSView {
         track.backgroundColor = (isOn ? green : NSColor(white: 0.55, alpha: 0.45)).cgColor
         CATransaction.commit()
         setAccessibilityValue(isOn ? 1 : 0)
-        // no glow (Elyakim, 2026-11-22)
+        // no glow (design decision, 2026-11-22)
     }
     override func mouseUp(with e: NSEvent) {
         guard isEnabledSwitch else { return }
@@ -158,7 +158,7 @@ enum PressLog {
 /// The press on the status item. Left press + move past the slop = the pull (the main interaction).
 /// A left press that never moves opens the same menu as a right click. A left click never toggles.
 /// Two input paths feed one state machine, because on some menu bars the item's own mouseDown only
-/// arrives after the button is already up (Elyakim, 2026-12-02: every press acted as a click):
+/// arrives after the button is already up (design decision, 2026-12-02: every press acted as a click):
 ///  - the view's own mouseDown, which then owns the press with an event-tracking loop;
 ///  - a global mouse monitor, which sees the press in real time when the system routes it elsewhere first.
 final class StatusTracker: NSView {
@@ -544,7 +544,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, DragHo
         if txt.isEmpty {
             if b.attributedTitle.length > 0 { b.attributedTitle = NSAttributedString(string: "") }
         } else {
-            // Hebrew order: the number first, the unit after it, read right to left ("20 ד׳"). Elyakim, 2026-12-02,
+            // Hebrew order: the number first, the unit after it, read right to left ("20 ד׳"). design decision 2026-12-02,
             // replaces the spec's LTR setting, which put the unit before the number.
             let rtl = txt.contains("ד׳")
             let para = NSMutableParagraphStyle(); para.baseWritingDirection = rtl ? .rightToLeft : .leftToRight
@@ -664,7 +664,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, DragHo
             }
             return c
         } + [{
-            // "כבוי" right after ∞ (Elyakim, 2026-12-02): the off switch lives in the same list
+            // "כבוי" right after ∞ (design decision, 2026-12-02): the off switch lives in the same list
             let c = Chip(title: "כבוי", current: !on)
             c.onPick = { [weak self] in
                 guard let self else { return }
